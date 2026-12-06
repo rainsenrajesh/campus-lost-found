@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Lost &amp; Found</title>
+<style>:root{
+  --bg:#f3f6f9; --card:#fff; --ink:#14263b; --mute:#5d6f84; --line:#dde5ee;
+  --brand:#0f4c81; --brand2:#0b3a63; --accent:#e8892b; --teal:#14907f;
+  --ok:#1b8a5a; --warn:#c77c10; --bad:#c0392b; --lost:#c0392b; --found:#1b8a5a; --soft:#eaf1f8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff;padding:18px 24px 0}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1280px;margin:0 auto}
+.logo{width:42px;height:42px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;font-size:22px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header .sub{opacity:.8;font-size:13px}
+header .reset{margin-left:auto}
+nav{display:flex;gap:4px;max-width:1280px;margin:14px auto 0;overflow-x:auto}
+nav button{background:transparent;border:0;color:#cfe0f1;padding:11px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer;border-radius:10px 10px 0 0;white-space:nowrap}
+nav button:hover{color:#fff;background:#ffffff14}
+nav button.on{background:var(--bg);color:var(--brand2)}
+main{max-width:1280px;margin:0 auto;padding:22px 24px 60px}
+section.tab{display:none}section.tab.on{display:block}
+h2{margin:0 0 4px;font-size:20px}
+h3{margin:0 0 10px;font-size:16px}
+p.lead{color:var(--mute);margin:0 0 18px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 2px #0b2a4a0a}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.g31{grid-template-columns:340px 1fr}
+@media(max-width:980px){.g5{grid-template-columns:repeat(2,1fr)}.g2,.g31{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--brand)}
+.stat span{color:var(--mute);font-size:13px}
+.stat.lost b{color:var(--lost)}.stat.found b{color:var(--found)}.stat.ret b{color:var(--teal)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:0 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #c9d5e2;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0f4c8133;border-color:var(--brand)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:130px}
+.row>.auto{flex:0 0 auto;min-width:0}
+.mt{margin-top:12px}
+button.btn{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:9px 15px;font:600 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+button.btn:hover{background:var(--brand2)}
+button.btn.sec{background:var(--soft);color:var(--brand2)}
+button.btn.sec:hover{background:#d9e6f3}
+button.btn.warn{background:var(--accent)}
+button.btn.bad{background:var(--bad)}
+button.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.Lost{background:#fbe5e2;color:var(--lost)}
+.pill.Found{background:#dff3e8;color:var(--found)}
+.pill.Matched{background:#fff0d6;color:var(--warn)}
+.pill.ClaimPending{background:#fff0d6;color:var(--warn)}
+.pill.Returned,.pill.Resolved{background:#d9eef0;color:#0d6d77}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:var(--soft);color:var(--brand2);border-radius:8px;padding:4px 10px;font-size:12.5px;font-family:var(--mono)}
+.chip b{color:var(--accent)}
+.note{background:#fff8ec;border:1px solid #f3dcae;color:#6b4a0f;border-radius:10px;padding:10px 13px;font-size:13.5px}
+.info{background:var(--soft);border-radius:10px;padding:10px 13px;font-size:13.5px;color:var(--brand2)}
+.result{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:9px;background:#fff}
+.result .t{font-weight:700}
+.result .m{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#f8fbfe}
+.tw{overflow-x:auto}
+code,.mono{font-family:var(--mono)}
+pre{background:#10243a;color:#d8e8f7;border-radius:10px;padding:14px 16px;overflow-x:auto;font:12.5px/1.55 var(--mono);margin:8px 0}
+.empty{color:var(--mute);padding:22px;text-align:center}
+/* linked-list nodes */
+.chain{display:flex;align-items:center;overflow-x:auto;padding:14px 4px 10px;min-height:96px}
+.chain .lab{font:700 12px var(--mono);color:var(--brand);margin-right:8px;white-space:nowrap}
+.node{display:flex;border:2px solid var(--brand);border-radius:9px;background:#fff;min-width:118px;transition:.25s;flex:0 0 auto}
+.node .d{padding:6px 9px;font-size:12px;line-height:1.3;flex:1}
+.node .d b{display:block;font-family:var(--mono);color:var(--brand)}
+.node .p{width:26px;border-left:2px solid var(--brand);display:grid;place-items:center;color:var(--brand);font-size:12px;background:var(--soft);border-radius:0 6px 6px 0}
+.node .p.l{border-left:0;border-right:2px solid var(--brand);border-radius:6px 0 0 6px}
+.node.hit{background:#ffe9c7;border-color:var(--accent);transform:translateY(-4px);box-shadow:0 6px 14px #e8892b33}
+.node.cur{background:#dff3e8;border-color:var(--ok)}
+.arrow{color:var(--brand);font-size:18px;padding:0 5px;flex:0 0 auto;font-family:var(--mono)}
+.null{font:700 12px var(--mono);color:var(--mute);border:2px dashed #b6c4d4;border-radius:8px;padding:6px 9px}
+svg text{font-family:system-ui,sans-serif}
+.svgbox{background:#fbfdff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.nd circle{fill:#fff;stroke:var(--brand);stroke-width:2;transition:.2s}
+.nd.hit circle{fill:#ffe0b0;stroke:var(--accent)}
+.nd.fin circle{fill:var(--accent);stroke:#a85b10}
+.nd.fin text{fill:#fff}
+.nd.building circle{stroke:var(--teal)}.nd.category circle{fill:#e7f5f2;stroke:var(--teal)}
+.nd.location circle{fill:#fff4e5;stroke:var(--accent)}.nd.item circle{stroke:var(--brand)}
+.nd text{text-anchor:middle;pointer-events:none;fill:var(--ink)}
+.ed{stroke:#b5c4d4;stroke-width:1.5}.ed.hit{stroke:var(--accent);stroke-width:3}
+.cmp td:first-child,.cmp th:first-child{font-weight:700}
+.good{color:var(--ok);font-weight:700}.badc{color:var(--bad);font-weight:700}
+.modal{position:fixed;inset:0;background:#0a1b2e88;display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.toast{position:fixed;right:20px;bottom:20px;background:#10243a;color:#fff;padding:11px 16px;border-radius:10px;z-index:99;max-width:380px;font-size:14px;box-shadow:0 8px 24px #0005}
+.toast.err{background:var(--bad)}
+.clo{border-left:5px solid var(--accent)}
+.clo h3 .m{float:right;font-size:13px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;background:var(--soft);color:var(--brand2);padding:2px 9px;border-radius:7px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+ul.tick{list-style:none;padding:0;margin:6px 0}
+ul.tick li{padding-left:24px;position:relative;margin:4px 0}
+ul.tick li:before{content:"✔";position:absolute;left:0;color:var(--ok)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin:8px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.seq{font-family:var(--mono);font-size:13px;word-break:break-word}
+.seq span{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 7px;margin:2px}
+.seq span.hit{background:var(--accent);color:#fff}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+summary{cursor:pointer;font-weight:700}
+.bars{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.bar{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.bar .n{width:120px;color:var(--mute)}
+.bar .b{height:14px;border-radius:5px;background:var(--brand)}
+.bar .b.o{background:var(--accent)}
+.foot{color:var(--mute);font-size:12.5px;text-align:center;margin-top:30px}
+.grid>*{min-width:0}
+
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none;cursor:zoom-in;background:#eef3f8}
+.thumb.ph{display:grid;place-items:center;color:#a9bbcd;font-size:22px;cursor:default}
+.thumb.sm{width:44px;height:44px}
+.rowflex{display:flex;gap:14px;align-items:center;min-width:0}
+.drop{border:2px dashed #b6c4d4;border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);background:#fafcfe;font-size:14px}
+.drop:hover,.drop.over,.drop:focus{border-color:var(--brand);background:var(--soft);outline:none}
+.drop small{font-size:12.5px}
+.drop img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:0 auto}
+.bigphoto{max-width:100%;max-height:70vh;border-radius:12px;display:block;margin:10px auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">🔍</div>
+    <div><h1>Smart Campus Lost &amp; Found</h1>
+      <div class="sub">Data Structures Project · CA4 · Symbiosis International University, Dubai</div></div>
+    <button class="btn sec reset" id="resetBtn" title="Restore the demo data">↺ Reset demo data</button>
+  </div>
+  <nav id="nav">
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="items">Items</button>
+    <button data-tab="lists">Custody &amp; Claims</button>
+    <button data-tab="tree">Item Index</button>
+    <button data-tab="graph">Campus Map</button>
+    <button data-tab="algo">Performance</button>
+  </nav>
+</header>
+
+<main>
+<!-- ===================================================== HOME -->
+<section class="tab on" id="tab-home">
+  <div class="grid g5" id="stats"></div>
+  <div class="card mt">
+    <h2>Search &amp; Sort Records</h2>
+    <p class="lead">Find any lost report or found item, then order the results. Each search shows how many records it had to check.</p>
+    <div class="row">
+      <div style="flex:2"><label>Search</label><input id="q" placeholder="e.g. black, keys, library, 1050"></div>
+      <div><label>Search in</label><select id="field">
+        <option value="any">Any field</option><option value="title">Title</option><option value="id">Item ID</option>
+        <option value="category">Category</option><option value="location">Location</option><option value="date">Date</option></select></div>
+      <div><label>Method</label><select id="method"><option value="linear">Linear search</option><option value="binary">Binary search</option></select></div>
+      <div><label>Show</label><select id="kind"><option value="all">Lost + Found</option><option value="lost">Lost reports</option><option value="found">Found items</option></select></div>
+    </div>
+    <div class="row mt">
+      <div><label>Sort results by</label><select id="sort"><option value="">(no sorting)</option><option value="title">Item title</option><option value="id">Item ID</option><option value="date">Date reported</option><option value="location">Location</option></select></div>
+      <div><label>Sorting algorithm</label><select id="algo"><option value="insertion">Insertion sort</option><option value="bubble">Bubble sort</option></select></div>
+      <div><label>Order</label><select id="dir"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+      <div class="auto"><button class="btn" id="goSearch">Search</button></div>
+      <div class="auto"><button class="btn sec" id="cmpSorts">Compare both sorts</button></div>
+    </div>
+    <div id="searchInfo"></div>
+    <div id="results" class="mt"></div>
+  </div>
+  
+</section>
+
+<!-- ===================================================== ITEMS -->
+<section class="tab" id="tab-items">
+  <h2>Manage Items</h2>
+  <p class="lead">Report, edit, delete, match and claim items. Every change is reflected on all other screens.</p>
+  <div class="grid g31">
+    <div class="card">
+      <h3 id="formTitle">Report an item</h3>
+      <form id="itemForm">
+        <input type="hidden" id="f_id">
+        <div class="row"><div><label>Type</label><select id="f_kind"><option value="found">Found (I have it)</option><option value="lost">Lost (I lost it)</option></select></div></div>
+        <div class="mt"><label>Title</label><input id="f_title" required placeholder="Black Backpack"></div>
+        <div class="row mt"><div><label>Category</label><select id="f_category"></select></div>
+          <div><label>Location</label><select id="f_location"></select></div></div>
+        <div class="row mt"><div><label>Date</label><input type="date" id="f_date"></div>
+          <div><label>Reporter</label><input id="f_reporter" placeholder="Name"></div></div>
+        <div class="mt"><label>Contact</label><input id="f_contact" placeholder="email / extension"></div>
+        <div class="mt"><label>Description</label><textarea id="f_description" placeholder="Colour, brand, marks…"></textarea></div>
+        <div class="mt"><label>Photo (optional)</label>
+          <div class="drop" id="photoDrop" tabindex="0"><span id="photoPrompt">📷 Choose a photo from your device<br><small>or drag one here</small></span><img id="photoPrev" alt="Preview of the chosen photo" style="display:none"></div>
+          <input type="file" id="f_photo" accept="image/*" style="display:none">
+          <button type="button" class="btn sm sec" id="photoClear" style="display:none;margin-top:8px">Remove photo</button></div>
+        <div class="row mt"><div class="auto"><button class="btn" id="f_submit">Add item</button></div>
+          <div class="auto"><button type="button" class="btn sec" id="f_cancel" style="display:none">Cancel edit</button></div></div>
+      </form>
+      <div id="addInfo" class="info mt" style="display:none"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><h3 style="margin:0">All records</h3></div>
+        <div class="auto"><select id="itemsKind"><option value="all">All</option><option value="lost">Lost</option><option value="found">Found</option></select></div></div>
+      <div class="tw mt"><table id="itemsTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== LISTS -->
+<section class="tab" id="tab-lists">
+  <h2>Custody &amp; Claims</h2>
+  <p class="lead">Follow a found item from the front desk to its owner: the shelf, the history of each item and the pickup queue.</p>
+
+  <div class="card">
+    <h3>Front-desk shelf</h3>
+    <p class="lead" style="margin-bottom:0">Found items in custody, newest on the left. Add, find or remove one and the entries that were checked light up.</p>
+    <div class="chain" id="shelfChain"></div>
+    <div class="row">
+      <div><label>Item</label><select id="sh_id"></select></div>
+      <div><label>Insert after</label><select id="sh_after"></select></div>
+      <div class="auto"><button class="btn sm" data-sh="head">Add to front</button></div>
+      <div class="auto"><button class="btn sm" data-sh="tail">Add to end</button></div>
+      <div class="auto"><button class="btn sm" data-sh="after">Add after</button></div>
+      <div class="auto"><button class="btn sm sec" data-sh="find">Find</button></div>
+      <div class="auto"><button class="btn sm bad" data-sh="delete">Remove</button></div>
+      <div class="auto"><button class="btn sm warn" data-sh="reverse">Reverse order</button></div>
+    </div>
+    <div id="shInfo" class="info mt">Remove an item, then add it back to the front or the end to compare how many entries each action touches.</div>
+  </div>
+
+  <div class="card">
+    <h3>Item history</h3>
+    <div class="row"><div style="flex:2"><label>Item</label><select id="hist_item"></select></div>
+      <div class="auto"><button class="btn sec" id="hBack">◀ Back</button></div>
+      <div class="auto"><button class="btn sec" id="hFwd">Forward ▶</button></div></div>
+    <div class="chain" id="histChain"></div>
+    <div class="row"><div style="flex:3"><input id="hist_note" placeholder="Add a note to this item’s history"></div>
+      <div class="auto"><button class="btn sm" id="hAdd">Add note</button></div></div>
+    <div id="hInfo" class="info mt"></div>
+  </div>
+
+  <div class="card">
+    <h3>Pickup queue</h3>
+    <div class="grid g2">
+      <div class="svgbox" id="circleBox" style="min-height:300px"></div>
+      <div>
+        <div id="queueInfo" class="info"></div>
+        <div class="row mt">
+          <div class="auto"><button class="btn" id="qServe">✔ Verify &amp; return item</button></div>
+          <div class="auto"><button class="btn bad" id="qReject">✖ Reject claim</button></div>
+          <div class="auto"><button class="btn warn" id="qRotate">⟳ Not here – next</button></div>
+        </div>
+        <p class="lead mt" style="font-size:13.5px">Claims are added from <b>Items → Claim</b>. “Next” moves on to the following student and wraps round to the first, so nobody is left behind.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TREE -->
+<section class="tab" id="tab-tree">
+  <h2>Item Index</h2>
+  <p class="lead">Look up any item by its ID without scanning every record. The index shows the exact steps each lookup takes.</p>
+  <div class="grid g31">
+    <div>
+      <div class="card"><h3>Search</h3>
+        <div class="row"><div><label>Item ID</label><select id="t_search"></select></div>
+          <div class="auto"><button class="btn" id="tSearch">Search</button></div></div>
+        <div id="tInfo" class="info mt">Choose an ID to see the steps taken to reach it.</div></div>
+      <div class="card"><h3>Add an ID</h3>
+        <div class="row"><div><label>New ID (unique)</label><input id="t_id" placeholder="1040"></div></div>
+        <div class="row mt"><div><label>Title</label><input id="t_title" placeholder="Green Cap"></div></div>
+        <div class="row mt"><div><label>Category</label><select id="t_cat"></select></div><div><label>Location</label><select id="t_loc"></select></div></div>
+        <div class="row mt"><div class="auto"><button class="btn" id="tInsert">Add to index</button></div></div>
+        <p class="lead mt" style="font-size:13px;margin-bottom:0">Registers a new found item with this ID.</p></div>
+      <div class="card"><h3>Browse in order</h3>
+        <div class="row">
+          <div class="auto"><button class="btn sm sec" data-trav="inorder">Sorted</button></div>
+          <div class="auto"><button class="btn sm sec" data-trav="preorder">Top-down</button></div>
+          <div class="auto"><button class="btn sm sec" data-trav="postorder">Bottom-up</button></div>
+          <div class="auto"><button class="btn sm sec" data-trav="level">Level by level</button></div></div>
+        <div class="seq mt" id="tSeq">Pick a view to walk through every ID.</div></div>
+      <div class="card"><h3>Remove an ID</h3>
+        <div class="row"><div><select id="t_del"></select></div><div class="auto"><button class="btn bad" id="tDelete">Delete</button></div></div>
+        <p class="lead mt" style="font-size:13px;margin-bottom:0">Removes the whole record from the system.</p></div>
+    </div>
+    <div class="card">
+      <div class="chips" id="tStats"></div>
+      <div class="svgbox" id="treeBox"></div>
+      <p class="lead mt" style="margin-bottom:0;font-size:13.5px">Tip: add IDs in increasing order (1100, 1101, 1102…) and watch the depth grow – lookups get slower as the index becomes lopsided.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== GRAPH -->
+<section class="tab" id="tab-graph">
+  <h2>Campus Map</h2>
+  <p class="lead">Plan where to look. Choose the building where something was lost and the search lists the nearest buildings first, with the found items waiting in each.</p>
+  <div class="card">
+    <div class="row">
+      <input type="hidden" id="g_which" value="campus">
+      <div><label>Start from</label><select id="g_start"></select></div>
+      <div class="auto"><button class="btn" data-gt="bfs">▶ Nearest first (BFS)</button></div>
+      <div class="auto"><button class="btn warn" data-gt="dfs">▶ Follow a path (DFS)</button></div>
+    </div>
+    <div class="legend" id="gLegend"></div>
+    <div class="svgbox" id="graphBox"></div>
+    <div class="mt"><b>Order visited:</b> <div class="seq" id="gSeq">Choose a starting point and run a search.</div></div>
+    <div class="info mt" id="gInfo"></div>
+  </div>
+  <div class="card"><h3>Connections</h3><pre id="adjList"></pre></div>
+</section>
+
+<!-- ===================================================== ALGO -->
+<section class="tab" id="tab-algo">
+  <h2>Performance &amp; Complexity</h2>
+  <p class="lead">Pseudocode, time and space complexity, and measured speed of the main operations.</p>
+  <div class="card"><h3>Algorithms</h3><div id="pseudo"></div></div>
+  <div class="card"><h3>Time and space complexity</h3>
+    <div class="tw"><table class="cmp" id="cxTable"></table></div></div>
+  <div class="card"><h3>Operation cost by storage method</h3>
+    <div class="tw"><table class="cmp">
+      <tr><th>Feature</th><th>Array</th><th>Singly linked</th><th>Doubly linked</th><th>Circular linked</th></tr>
+      <tr><td>Pointers per node</td><td>–</td><td>1 (next)</td><td>2 (prev, next)</td><td>1 (next → wraps to head)</td></tr>
+      <tr><td>Direction</td><td>Index based</td><td>Forward only</td><td>Forward + backward</td><td>Forward, endless loop</td></tr>
+      <tr><td>Access k-th element</td><td class="good">O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+      <tr><td>Insert at front</td><td class="badc">O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+      <tr><td>Insert at end</td><td>O(1)*</td><td>O(n)</td><td class="good">O(1) with tail</td><td class="good">O(1) with tail</td></tr>
+      <tr><td>Delete a known node</td><td>O(n)</td><td>O(n)</td><td class="good">O(1)</td><td>O(n)</td></tr>
+      <tr><td>Memory per element</td><td>smallest</td><td>data + 1 pointer</td><td>data + 2 pointers</td><td>data + 1 pointer</td></tr>
+      <tr><td>Used here for</td><td>All records</td><td>Front-desk shelf</td><td>Item history</td><td>Pickup queue</td></tr>
+    </table></div>
+    <div class="row mt"><div class="auto"><button class="btn sec" id="avl">Run live test: add items to the front, array vs list</button></div></div>
+    <div id="avlOut" class="mt"></div></div>
+  <div class="card"><h3>Measured performance</h3>
+    <div class="row"><div class="auto"><button class="btn" id="runBench">Run benchmark</button></div>
+      <div style="flex:3" class="info">Sorts random, already-sorted and reversed data of growing size. May take 2–4 seconds.</div></div>
+    <div id="bench" class="mt"></div></div>
+</section>
+
+</main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<script>const C = {"SEED": [[1050, "Black Backpack", "found", "Bags", "Library", "2026-11-18", "Security Desk", "ext 101", "Black Nike backpack with laptop sleeve, blue zip"], [1025, "iPhone 14 Pro", "lost", "Electronics", "Cafeteria", "2026-11-17", "Aisha Khan", "aisha.k@siu.edu", "Purple case, cracked corner, lock screen is a cat photo"], [1075, "Student ID Card", "found", "ID & Cards", "Student Center", "2026-11-19", "Reception", "ext 110", "SIU student card, name starts with R. Mehta"], [1012, "Car Keys Toyota", "found", "Keys", "Parking Lot", "2026-11-16", "Guard Room", "ext 105", "Toyota key fob with red leather keychain"], [1037, "Blue Water Bottle", "lost", "Accessories", "Sports Complex", "2026-11-15", "Omar Farooq", "omar.f@siu.edu", "Steel blue bottle with football sticker"], [1062, "Scientific Calculator", "found", "Electronics", "Engineering Block", "2026-11-18", "Lab Assistant", "ext 230", "Casio fx-991 with name scratched on back"], [1088, "Grey Hoodie", "lost", "Clothing", "Auditorium", "2026-11-14", "Sara Ali", "sara.a@siu.edu", "Grey zip hoodie, university logo, size M"], [1006, "Data Structures Notebook", "found", "Stationery", "Library", "2026-11-19", "Librarian", "ext 120", "Spiral notebook, DBTE 7544 on cover, green pen inside"], [1018, "AirPods Case", "lost", "Electronics", "Library", "2026-11-18", "Daniel Joseph", "daniel.j@siu.edu", "White AirPods charging case with a small scratch"], [1031, "Silver Wrist Watch", "found", "Accessories", "Cafeteria", "2026-11-13", "Cafeteria Staff", "ext 140", "Silver analog watch, brown leather strap"], [1043, "Hostel Room Key", "lost", "Keys", "Hostel", "2026-11-17", "Priya Nair", "priya.n@siu.edu", "Key tagged room 4B on a blue lanyard"], [1056, "Emirates ID", "found", "ID & Cards", "Main Gate", "2026-11-12", "Security Desk", "ext 101", "Emirates ID card in a black cardholder"], [1069, "Laptop Charger", "found", "Electronics", "Business Block", "2026-11-17", "Reception", "ext 110", "65W USB-C Dell charger with taped cable"], [1081, "Red Umbrella", "lost", "Accessories", "Admin Block", "2026-11-11", "Yusuf Rahman", "yusuf.r@siu.edu", "Folding red umbrella with wooden handle"], [1094, "Prescription Glasses", "found", "Accessories", "Auditorium", "2026-11-19", "Event Staff", "ext 160", "Black rectangular frames in a green case"], [1003, "Library Card", "lost", "ID & Cards", "Library", "2026-11-16", "Mei Lin", "mei.l@siu.edu", "Blue library card number ending 4471"], [1009, "Blue Denim Jacket", "found", "Clothing", "Student Center", "2026-11-15", "Reception", "ext 110", "Blue denim jacket, size L, key inside pocket"], [1015, "Black Wallet", "lost", "Accessories", "Student Center", "2026-11-18", "Hamdan Saeed", "hamdan.s@siu.edu", "Black leather wallet with a bank card"], [1022, "USB Flash Drive", "found", "Electronics", "Engineering Block", "2026-11-14", "Lab Assistant", "ext 230", "16GB SanDisk drive with red cap"], [1028, "Black Backpack Laptop Bag", "lost", "Bags", "Library", "2026-11-18", "Fatima Zahra", "fatima.z@siu.edu", "Black Nike backpack, laptop inside, blue zip, lost near study room"]], "CATEGORIES": ["Electronics", "ID & Cards", "Bags", "Keys", "Clothing", "Stationery", "Accessories"], "CAMPUS_NODES": {"Main Gate": [8, 50], "Parking Lot": [14, 18], "Admin Block": [28, 50], "Library": [42, 24], "Student Center": [46, 56], "Cafeteria": [62, 72], "Engineering Block": [62, 26], "Business Block": [80, 44], "Auditorium": [90, 18], "Hostel": [78, 88], "Sports Complex": [92, 68]}, "CAMPUS_EDGES": [["Main Gate", "Parking Lot"], ["Main Gate", "Admin Block"], ["Admin Block", "Library"], ["Admin Block", "Student Center"], ["Library", "Engineering Block"], ["Library", "Student Center"], ["Student Center", "Cafeteria"], ["Engineering Block", "Business Block"], ["Cafeteria", "Business Block"], ["Business Block", "Auditorium"], ["Cafeteria", "Hostel"], ["Hostel", "Sports Complex"], ["Sports Complex", "Auditorium"], ["Parking Lot", "Library"]], "COMPLEXITY": [["Access item by index", "Array", "O(1)", "O(1)", "address = base + i*size"], ["Access item by index", "Linked list", "O(n)", "O(1)", "must walk from head"], ["Insert at front", "Array", "O(n)", "O(1)", "every element shifts right"], ["Insert at front", "Singly linked list", "O(1)", "O(1)", "re-point head only"], ["Insert at end", "Array", "O(1)*", "O(1)", "*amortised; doubling on resize"], ["Insert at end", "Singly linked list", "O(n)", "O(1)", "no tail pointer -> walk to end"], ["Insert at end", "Doubly / circular (tail)", "O(1)", "O(1)", "tail pointer kept"], ["Delete by ID", "Array", "O(n)", "O(1)", "find + shift left"], ["Delete by ID", "Singly linked list", "O(n)", "O(1)", "find predecessor, re-link"], ["Step back / forward in history", "Doubly linked list", "O(1)", "O(1)", "prev / next pointers"], ["Rotate to next claim", "Circular linked list", "O(1)", "O(1)", "current = current.next"], ["Linear search", "Array", "O(n)", "O(1)", "unsorted data is fine"], ["Binary search", "Sorted array", "O(log n)", "O(1)", "needs sorted data"], ["Bubble sort", "Array", "O(n²)  best O(n)", "O(1)", "in-place, stable"], ["Insertion sort", "Array", "O(n²)  best O(n)", "O(1)", "in-place, stable, adaptive"], ["Insert / search / delete by ID", "BST (balanced)", "O(log n)", "O(1) iter.", "height = log2 n"], ["Insert / search / delete by ID", "BST (degenerate)", "O(n)", "O(1) iter.", "ids inserted in sorted order"], ["BFS / DFS traversal", "Graph (adjacency list)", "O(V + E)", "O(V)", "queue / stack + visited set"], ["Store whole graph", "Adjacency list", "–", "O(V + E)", "matrix would need O(V²)"], ["Match one lost report", "Array scan + BFS", "O(n·k + V + E)", "O(V + n)", "k = words per description"]], "PSEUDOCODE": {"search": {"title": "Search for an item (linear and binary)", "code": "LINEAR-SEARCH(A, field, q)                BINARY-SEARCH(A, field, q)   // A sorted by field\n  results <- empty                          lo <- 0 ; hi <- n\n  for i <- 0 to n-1                         while lo < hi\n      if q occurs in A[i].field                 mid <- (lo + hi) / 2\n          append A[i] to results                if A[mid].field < q  then lo <- mid + 1\n  return results                                else                      hi  <- mid\n                                            i <- lo\n                                            while i < n and A[i].field starts with q\n                                                append A[i] to results ; i <- i + 1\n                                            return results", "time": "Linear: Θ(n) every time.  Binary: O(log n) to find the first hit (+ m for m matches).", "space": "Both O(1) extra space (not counting the result list).", "why": "Each iteration of binary search halves the search range, so after k steps n/2^k ≤ 1  ⇒  k = log₂ n. 1,000,000 items need at most 20 comparisons.  Price: the array must be sorted first (O(n²) with the sorts used here, or O(n log n) with merge sort)."}, "insert": {"title": "Insert a new item record", "code": "INSERT-ITEM(system, data)\n  validate(data)                                   // title, category, location, date\n  item <- new Item(next_id++, data)\n  ARRAY.append(item)                               // O(1) amortised (master catalogue)\n  BST.insert(item.id, item)                        // O(log n) average (fast lookup by ID)\n  if item.kind = FOUND\n      SHELF.insert_head(item)                      // O(1) (front-desk shelf, newest first)\n  HISTORY[item.id] <- new DoublyLinkedList\n  HISTORY[item.id].append(\"Reported\")              // O(1)\n  GRAPH.add_edge(item, item.category)              // O(1)\n  GRAPH.add_edge(item, item.location)              // O(1)", "time": "O(1) + O(log n) average + O(1) + O(1) = O(log n) average (O(n) worst case if the BST degenerates).", "space": "O(1) per record: one array slot, one BST node, one list node, one history node, two edges.", "why": "The dominant cost is the BST insert; everything else is constant time."}, "claim": {"title": "Process a claim (borrow-style request)", "code": "CLAIM(item_id, student)\n  item <- BST.search(item_id)                      // O(log n)\n  if item is null or item.kind != FOUND or item.status != 'Found'\n      return ERROR\n  CLAIMS.enqueue({item, student})                  // O(1)  circular list, tail pointer\n  item.status <- 'Claim Pending'\n  HISTORY[item_id].append('Claim by ' + student)   // O(1)\n\nSERVE-NEXT()                                       // desk verifies owner\n  c <- CLAIMS.current\n  if verified:\n      CLAIMS.remove(c)                             // O(n) need predecessor\n      SHELF.delete(c.item.id)                      // O(n)\n      c.item.status <- 'Returned'\n  else:\n      CLAIMS.rotate()                              // O(1) try the next claimant", "time": "Submit claim O(log n). Serve next O(n) (two list deletions).  Rotate O(1).", "space": "O(1) per claim.", "why": "Using the BST for the item lookup avoids scanning the whole catalogue; the circular list gives fair, round-robin handling without ever running off the end of the queue."}, "match": {"title": "Smart-match a lost report to found items", "code": "MATCH(lost)\n  order, dist, _ <- CAMPUS.bfs(lost.location)      // O(V + E)  hop distance from lost place\n  candidates <- empty\n  for each f in ARRAY where f.kind = FOUND and f.status = 'Found'     // O(n)\n      score <- SCORE(lost, f, dist[f.location])    // O(k)\n      if score > 0 : candidates.append((score, f))\n  INSERTION-SORT(candidates by score desc)         // O(m^2), m = candidates\n  return candidates", "time": "O(V + E + n·k + m²).  V, E are tiny (11 buildings) so in practice O(n·k).", "space": "O(V + m) for the distance map and candidate list.", "why": "The graph makes 'near where it was lost' measurable; the scoring is a simple weighted checklist."}}};
+/* ===================================================================
+   engine.js – JavaScript port of data_structures.py / algorithms.py /
+   system.py.  Same classes, same algorithms, runs entirely in the browser.
+   =================================================================== */
+
+/* ---------- array ---------- */
+class DynamicArray {
+  constructor(cap = 4) { this.cap = cap; this.data = new Array(cap).fill(null); this.n = 0; this.resizes = 0; this.lastShifts = 0; }
+  get length() { return this.n; }
+  get(i) { if (i < 0 || i >= this.n) throw new RangeError("array index out of range"); return this.data[i]; }
+  _grow() { this.cap *= 2; const nw = new Array(this.cap).fill(null); for (let i = 0; i < this.n; i++) nw[i] = this.data[i]; this.data = nw; this.resizes++; }
+  append(v) { if (this.n === this.cap) this._grow(); this.data[this.n++] = v; this.lastShifts = 0; }
+  insert(idx, v) {
+    if (this.n === this.cap) this._grow();
+    let s = 0;
+    for (let i = this.n; i > idx; i--) { this.data[i] = this.data[i - 1]; s++; }
+    this.data[idx] = v; this.n++; this.lastShifts = s;
+  }
+  popAt(idx) {
+    const v = this.data[idx]; let s = 0;
+    for (let i = idx; i < this.n - 1; i++) { this.data[i] = this.data[i + 1]; s++; }
+    this.n--; this.data[this.n] = null; this.lastShifts = s; return v;
+  }
+  indexWhere(p) { for (let i = 0; i < this.n; i++) if (p(this.data[i])) return i; return -1; }
+  toList() { return this.data.slice(0, this.n); }
+}
+
+/* ---------- singly linked list ---------- */
+class SNode { constructor(d) { this.data = d; this.next = null; } }
+class SinglyLinkedList {
+  constructor() { this.head = null; this.size = 0; }
+  insertHead(d) { const n = new SNode(d); n.next = this.head; this.head = n; this.size++; return [d.id]; }
+  insertTail(d) {
+    const n = new SNode(d), vis = [];
+    if (!this.head) this.head = n;
+    else { let c = this.head; vis.push(c.data.id); while (c.next) { c = c.next; vis.push(c.data.id); } c.next = n; }
+    this.size++; return vis;
+  }
+  insertAfter(afterId, d) {
+    let c = this.head; const vis = [];
+    while (c) { vis.push(c.data.id); if (c.data.id === afterId) { const n = new SNode(d); n.next = c.next; c.next = n; this.size++; return [true, vis]; } c = c.next; }
+    return [false, vis];
+  }
+  delete(id) {
+    let prev = null, c = this.head; const vis = [];
+    while (c) {
+      vis.push(c.data.id);
+      if (c.data.id === id) { if (!prev) this.head = c.next; else prev.next = c.next; this.size--; return [c.data, vis]; }
+      prev = c; c = c.next;
+    }
+    return [null, vis];
+  }
+  find(id) { let c = this.head; const vis = []; while (c) { vis.push(c.data.id); if (c.data.id === id) return [c.data, vis]; c = c.next; } return [null, vis]; }
+  reverse() { let prev = null, c = this.head; while (c) { const nx = c.next; c.next = prev; prev = c; c = nx; } this.head = prev; }
+  toList() { const o = []; let c = this.head; while (c) { o.push(c.data); c = c.next; } return o; }
+}
+
+/* ---------- doubly linked list ---------- */
+class DNode { constructor(d) { this.data = d; this.prev = null; this.next = null; } }
+class DoublyLinkedList {
+  constructor() { this.head = null; this.tail = null; this.cursor = null; this.size = 0; }
+  append(d) {
+    const n = new DNode(d);
+    if (!this.tail) this.head = this.tail = n; else { n.prev = this.tail; this.tail.next = n; this.tail = n; }
+    this.cursor = n; this.size++;
+  }
+  moveBack() { if (this.cursor && this.cursor.prev) { this.cursor = this.cursor.prev; return true; } return false; }
+  moveForward() { if (this.cursor && this.cursor.next) { this.cursor = this.cursor.next; return true; } return false; }
+  toList() { const o = []; let c = this.head; while (c) { o.push(c.data); c = c.next; } return o; }
+  cursorIndex() { let i = 0, c = this.head; while (c) { if (c === this.cursor) return i; i++; c = c.next; } return -1; }
+}
+
+/* ---------- circular linked list ---------- */
+class CircularLinkedList {
+  constructor() { this.tail = null; this.current = null; this.size = 0; }
+  enqueue(d) {
+    const n = new SNode(d);
+    if (!this.tail) { n.next = n; this.tail = n; this.current = n; }
+    else { n.next = this.tail.next; this.tail.next = n; this.tail = n; }
+    this.size++;
+  }
+  rotate() { if (this.current) { this.current = this.current.next; return this.current.data; } return null; }
+  remove(pred) {
+    if (!this.tail) return [null, []];
+    let prev = this.tail, node = prev.next; const vis = [];
+    for (let i = 0; i < this.size; i++) {
+      vis.push(node.data);
+      if (pred(node.data)) {
+        if (this.size === 1) { this.tail = this.current = null; }
+        else { prev.next = node.next; if (node === this.tail) this.tail = prev; if (node === this.current) this.current = node.next; }
+        this.size--; return [node.data, vis];
+      }
+      prev = node; node = node.next;
+    }
+    return [null, vis];
+  }
+  toList() { const o = []; let n = this.current; for (let i = 0; i < this.size; i++) { o.push(n.data); n = n.next; } return o; }
+}
+
+/* ---------- binary search tree ---------- */
+class BSTNode { constructor(k, v) { this.key = k; this.value = v; this.left = null; this.right = null; } }
+class BinarySearchTree {
+  constructor() { this.root = null; this.size = 0; }
+  insert(key, value) {
+    if (!this.root) { this.root = new BSTNode(key, value); this.size = 1; return [true, [key]]; }
+    let cur = this.root; const path = [];
+    for (;;) {
+      path.push(cur.key);
+      if (key === cur.key) return [false, path];
+      const side = key < cur.key ? "left" : "right";
+      if (!cur[side]) { cur[side] = new BSTNode(key, value); this.size++; path.push(key); return [true, path]; }
+      cur = cur[side];
+    }
+  }
+  search(key) { let c = this.root; const path = []; while (c) { path.push(c.key); if (key === c.key) return [c.value, path]; c = key < c.key ? c.left : c.right; } return [null, path]; }
+  delete(key) {
+    const path = [];
+    const del = (node, k) => {
+      if (!node) return [null, false];
+      path.push(node.key);
+      if (k < node.key) { const [l, ok] = del(node.left, k); node.left = l; return [node, ok]; }
+      if (k > node.key) { const [r, ok] = del(node.right, k); node.right = r; return [node, ok]; }
+      if (!node.left) return [node.right, true];
+      if (!node.right) return [node.left, true];
+      let s = node.right; while (s.left) s = s.left;
+      node.key = s.key; node.value = s.value;
+      node.right = del(node.right, s.key)[0];
+      return [node, true];
+    };
+    const [root, ok] = del(this.root, key); this.root = root; if (ok) this.size--;
+    return [ok, path];
+  }
+  height(n = this.root) { return n ? 1 + Math.max(this.height(n.left), this.height(n.right)) : 0; }
+  inorder() { const o = []; const g = n => { if (n) { g(n.left); o.push(n.key); g(n.right); } }; g(this.root); return o; }
+  preorder() { const o = []; const g = n => { if (n) { o.push(n.key); g(n.left); g(n.right); } }; g(this.root); return o; }
+  postorder() { const o = []; const g = n => { if (n) { g(n.left); g(n.right); o.push(n.key); } }; g(this.root); return o; }
+  levelOrder() { const o = []; if (!this.root) return o; const q = [this.root]; let i = 0; while (i < q.length) { const n = q[i++]; o.push(n.key); if (n.left) q.push(n.left); if (n.right) q.push(n.right); } return o; }
+  toDict(n = this.root) { return n ? { key: n.key, title: n.value ? n.value.title : "", left: this.toDict(n.left), right: this.toDict(n.right) } : null; }
+}
+
+/* ---------- graph (adjacency list) ---------- */
+class Graph {
+  constructor() { this.adj = new Map(); this.kind = new Map(); }
+  addNode(n, kind) { if (!this.adj.has(n)) this.adj.set(n, new Map()); this.kind.set(n, kind || this.kind.get(n) || "node"); }
+  addEdge(a, b, label = "") { this.addNode(a); this.addNode(b); this.adj.get(a).set(b, label); this.adj.get(b).set(a, label); }
+  removeNode(n) { for (const nb of [...(this.adj.get(n) || new Map()).keys()]) this.adj.get(nb).delete(n); this.adj.delete(n); this.kind.delete(n); }
+  neighbours(n) { return [...(this.adj.get(n) || new Map()).keys()].sort(); }
+  edges() {
+    const seen = new Set(), out = [];
+    for (const [a, m] of this.adj) for (const [b, label] of m) {
+      const k = [a, b].sort().join("||");
+      if (!seen.has(k)) { seen.add(k); out.push({ a, b, label }); }
+    }
+    return out;
+  }
+  bfs(start) {
+    if (!this.adj.has(start)) return [[], {}, {}];
+    const order = [], dist = { [start]: 0 }, parent = { [start]: null }, q = [start]; let h = 0;
+    while (h < q.length) {
+      const n = q[h++]; order.push(n);
+      for (const nb of this.neighbours(n)) if (!(nb in dist)) { dist[nb] = dist[n] + 1; parent[nb] = n; q.push(nb); }
+    }
+    return [order, dist, parent];
+  }
+  dfs(start) {
+    if (!this.adj.has(start)) return [[], {}];
+    const order = [], parent = { [start]: null }, vis = new Set(), st = [start];
+    while (st.length) {
+      const n = st.pop(); if (vis.has(n)) continue;
+      vis.add(n); order.push(n);
+      for (const nb of this.neighbours(n).reverse()) if (!vis.has(nb)) { if (!(nb in parent)) parent[nb] = n; st.push(nb); }
+    }
+    return [order, parent];
+  }
+}
+
+/* =================== algorithms  =================== */
+const keyFor = f => f === "id" ? (it => it.id) : (it => String(it[f]).toLowerCase());
+
+function linearSearch(items, field, query) {
+  const q = String(query).trim().toLowerCase(); let cmp = 0; const res = [];
+  for (const it of items) {
+    cmp++;
+    const hay = field === "any" ? [it.id, it.title, it.category, it.location, it.description, it.reporter].join(" ").toLowerCase()
+                                : String(it[field]).toLowerCase();
+    if (hay.includes(q)) res.push(it);
+  }
+  return [res, cmp];
+}
+function binarySearch(sorted, field, query) {
+  const key = keyFor(field); let target;
+  if (field === "id") { target = parseInt(String(query).trim().toLowerCase().replace(/^lf-?/, ""), 10); if (isNaN(target)) return [[], 0]; }
+  else target = String(query).trim().toLowerCase();
+  let lo = 0, hi = sorted.length, cmp = 0;
+  while (lo < hi) { const mid = (lo + hi) >> 1; cmp++; if (key(sorted[mid]) < target) lo = mid + 1; else hi = mid; }
+  const res = []; let i = lo;
+  while (i < sorted.length) {
+    cmp++; const k = key(sorted[i]);
+    const ok = field === "id" ? k === target : String(k).startsWith(target);
+    if (!ok) break; res.push(sorted[i]); i++;
+  }
+  return [res, cmp];
+}
+function bubbleSort(items, key) {
+  const a = items.slice(); let cmp = 0, sw = 0, passes = 0; const n = a.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false; passes++;
+    for (let j = 0; j < n - 1 - i; j++) { cmp++; if (key(a[j]) > key(a[j + 1])) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; sw++; swapped = true; } }
+    if (!swapped) break;
+  }
+  return [a, { comparisons: cmp, moves: sw, passes }];
+}
+function insertionSort(items, key) {
+  const a = items.slice(); let cmp = 0, sh = 0;
+  for (let i = 1; i < a.length; i++) {
+    const cur = a[i], k = key(cur); let j = i - 1;
+    while (j >= 0) { cmp++; if (key(a[j]) > k) { a[j + 1] = a[j]; sh++; j--; } else break; }
+    a[j + 1] = cur;
+  }
+  return [a, { comparisons: cmp, moves: sh, passes: Math.max(a.length - 1, 0) }];
+}
+const SORTERS = { bubble: bubbleSort, insertion: insertionSort };
+function timedSort(items, field, algo = "insertion", desc = false) {
+  const t0 = performance.now();
+  const [out, st] = SORTERS[algo](items, keyFor(field));
+  st.ms = +(performance.now() - t0).toFixed(3); st.algo = algo; st.n = out.length;
+  if (desc) out.reverse();
+  return [out, st];
+}
+function matchScore(lost, found, hops) {
+  let score = 0; const why = [];
+  if (lost.category === found.category) { score += 4; why.push("same category"); }
+  if (hops !== undefined && hops !== null && hops <= 2) { score += 3 - hops; why.push(hops === 0 ? "same location" : `${hops} hop(s) away`); }
+  const stop = new Set(["the", "a", "an", "of", "and", "with", "in", "on", "my", "lost", "found"]);
+  const words = s => new Set(s.split(/\s+/).map(w => w.replace(/[.,]/g, "").toLowerCase()).filter(w => w && !stop.has(w)));
+  const wa = words(lost.title + " " + lost.description), wb = words(found.title + " " + found.description);
+  const shared = [...wa].filter(w => wb.has(w)).sort();
+  if (shared.length) { score += Math.min(shared.length, 4); why.push("keywords: " + shared.slice(0, 4).join(", ")); }
+  if (found.date >= lost.date) score += 1;
+  return [score, why];
+}
+function benchmark(sizes = [100, 300, 600, 1000]) {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sorting = [];
+  for (const n of sizes) {
+    const base = Array.from({ length: n }, (_, i) => ({ id: i, title: "item-" + String(Math.floor(rnd() * 1e6)).padStart(6, "0") }));
+    const key = r => r.title;
+    const rand = base.slice().sort(() => rnd() - .5);
+    const srt = base.slice().sort((a, b) => a.title < b.title ? -1 : 1);
+    const data = { random: rand, sorted: srt, reversed: srt.slice().reverse() };
+    const row = { n };
+    for (const [kind, arr] of Object.entries(data)) for (const [name, fn] of [["bubble", bubbleSort], ["insertion", insertionSort]]) {
+      const t0 = performance.now(); const [, st] = fn(arr, key);
+      row[`${name}_${kind}_ms`] = +(performance.now() - t0).toFixed(2); row[`${name}_${kind}_cmp`] = st.comparisons;
+    }
+    const t0 = performance.now(); rand.slice().sort((a, b) => a.title < b.title ? -1 : 1); row.builtin_random_ms = +(performance.now() - t0).toFixed(3);
+    sorting.push(row);
+  }
+  const searching = [];
+  for (const n of [1000, 10000, 100000]) {
+    const arr = Array.from({ length: n }, (_, i) => ({ id: i * 2 }));
+    const targets = Array.from({ length: 50 }, () => Math.floor(rnd() * n) * 2).concat([-1]);
+    let lin = 0, bin = 0;
+    let t0 = performance.now();
+    for (const t of targets) { let c = 0; for (const r of arr) { c++; if (r.id === t) break; } lin += c; }
+    const linMs = (performance.now() - t0) / targets.length;
+    t0 = performance.now();
+    for (const t of targets) { let lo = 0, hi = n - 1, c = 0; while (lo <= hi) { const m = (lo + hi) >> 1; c++; if (arr[m].id === t) break; if (arr[m].id < t) lo = m + 1; else hi = m - 1; } bin += c; }
+    const binMs = (performance.now() - t0) / targets.length;
+    searching.push({ n, linear_cmp: Math.floor(lin / targets.length), binary_cmp: Math.floor(bin / targets.length), linear_ms: +linMs.toFixed(4), binary_ms: +binMs.toFixed(5) });
+  }
+  return { sorting, searching };
+}
+function arrayVsList() {
+  const rows = [];
+  for (const n of [500, 1000, 2000, 4000]) {
+    const arr = new DynamicArray(), lst = new SinglyLinkedList(); let shifts = 0;
+    let t0 = performance.now(); for (let i = 0; i < n; i++) { arr.insert(0, { id: i }); shifts += arr.lastShifts; } const a = performance.now() - t0;
+    t0 = performance.now(); for (let i = 0; i < n; i++) lst.insertHead({ id: i }); const l = performance.now() - t0;
+    t0 = performance.now(); for (let k = 0; k < 200; k++) arr.get(n >> 1); const aa = performance.now() - t0;
+    t0 = performance.now(); for (let k = 0; k < 200; k++) { let c = lst.head; for (let i = 0; i < n >> 1; i++) c = c.next; } const la = performance.now() - t0;
+    rows.push({ n, array_front_ms: +a.toFixed(2), array_shifts: shifts, list_front_ms: +l.toFixed(2), array_access_ms: +aa.toFixed(3), list_access_ms: +la.toFixed(2) });
+  }
+  return { rows };
+}
+
+/* =================== the Lost & Found system =================== */
+const LOCATIONS = Object.keys(C.CAMPUS_NODES), CATEGORIES = C.CATEGORIES;
+const STORE_KEY = "campus-lostfound-v1";
+const nowStr = () => { const d = new Date(), p = x => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const ev = t => ({ time: nowStr(), text: t });
+
+function mkItem(id, title, kind, category, location, date, reporter = "", contact = "", description = "", status = null, photo = "") {
+  return { id: +id, title, kind, category, location, date, reporter, contact, description,
+           status: status || (kind === "lost" ? "Lost" : "Found"), match_id: null, code: "LF-" + id, photo: photo || "" };
+}
+
+class LostFoundSystem {
+  constructor() { this.reset_(); if (!this.load()) this.seed(); }
+  reset_() {
+    this.items = new DynamicArray(4); this.shelf = new SinglyLinkedList(); this.queue = new CircularLinkedList();
+    this.history = new Map(); this.bst = new BinarySearchTree(); this.relations = new Graph(); this.campus = new Graph();
+    for (const n of LOCATIONS) this.campus.addNode(n, "building");
+    for (const [a, b] of C.CAMPUS_EDGES) this.campus.addEdge(a, b, "walkway");
+    this.nextId = 1001; this.studentsCount = 120;
+  }
+  seed() {
+    for (const r of C.SEED) this.register(mkItem(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]), "Reported (seed data)");
+    this.claim(1075, "Rohan Mehta", "S2026044"); this.claim(1012, "Ahmed Saleh", "S2026087"); this.save();
+  }
+  reset() { this.reset_(); this.seed(); }
+  register(it, reason) {
+    this.items.append(it); this.bst.insert(it.id, it);
+    if (it.kind === "found" && ["Found", "Claim Pending"].includes(it.status)) this.shelf.insertHead(it);
+    const h = new DoublyLinkedList(); h.append(ev(reason)); this.history.set(it.id, h);
+    const tag = "LF-" + it.id;
+    this.relations.addNode(tag, "item"); this.relations.addNode(it.category, "category"); this.relations.addNode(it.location, "location");
+    this.relations.addEdge(tag, it.category, "category"); this.relations.addEdge(tag, it.location, "location");
+    this.nextId = Math.max(this.nextId, it.id + 1);
+  }
+  save() {
+    this.saveOk = true;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ items: this.items.toList(), history: [...this.history].map(([k, v]) => [k, v.toList()]), claims: this.queue.toList() })); } catch (e) { this.saveOk = false; }
+  }
+  load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY); if (!raw) return false;
+      const d = JSON.parse(raw);
+      for (const it of d.items) this.register(it, "restored");
+      for (const [k, evs] of d.history) { const h = new DoublyLinkedList(); evs.forEach(e => h.append(e)); this.history.set(+k, h); }
+      for (const c of d.claims) this.queue.enqueue(c);
+      return true;
+    } catch (e) { this.reset_(); return false; }
+  }
+  get(id) { return this.bst.search(+id); }
+  listItems(kind) { return this.items.toList().filter(i => !kind || kind === "all" || i.kind === kind); }
+  stats() {
+    const it = this.items.toList();
+    return { total: it.length, lost: it.filter(i => i.kind === "lost" && ["Lost", "Matched"].includes(i.status)).length,
+      found: it.filter(i => i.kind === "found" && ["Found", "Claim Pending"].includes(i.status)).length,
+      returned: it.filter(i => ["Returned", "Resolved"].includes(i.status)).length, students: this.studentsCount,
+      pending_claims: this.queue.size, bst_height: this.bst.height(), array_capacity: this.items.cap, array_resizes: this.items.resizes };
+  }
+  validate(d, partial) {
+    const e = [];
+    if (!partial && !String(d.date || "").trim()) d.date = new Date().toISOString().slice(0, 10);
+    for (const f of ["title", "category", "location", "date"]) if (!partial && !String(d[f] || "").trim()) e.push(f + " is required");
+    if (d.category && !CATEGORIES.includes(d.category)) e.push("unknown category");
+    if (d.location && !LOCATIONS.includes(d.location)) e.push("unknown location");
+    if (d.photo && (!String(d.photo).startsWith("data:image/") || d.photo.length > 600000)) e.push("photo must be an image under about 400 KB");
+    return e;
+  }
+  addItem(d) {
+    const e = this.validate(d); if (e.length) throw new Error(e.join("; "));
+    let id = this.nextId;
+    if (String(d.id || "").trim()) {
+      id = parseInt(d.id, 10); if (isNaN(id) || id <= 0) throw new Error("ID must be a positive number");
+      if (this.bst.search(id)[0]) throw new Error(`ID ${id} already exists – item IDs must be unique`);
+    }
+    const it = mkItem(id, d.title.trim(), d.kind || "found", d.category, d.location, d.date, (d.reporter || "").trim(), (d.contact || "").trim(), (d.description || "").trim(), null, d.photo || "");
+    this.register(it, "Reported as " + it.kind); this.save();
+    return { item: it, info: { bst_path: this.bst.search(it.id)[1], array_capacity: this.items.cap, array_resizes: this.items.resizes } };
+  }
+  updateItem(id, d) {
+    const [it, path] = this.get(id); if (!it) throw new Error("item not found");
+    const e = this.validate(d, true); if (e.length) throw new Error(e.join("; "));
+    if (d.photo !== undefined) it.photo = d.photo || "";
+    const oc = it.category, ol = it.location;
+    for (const f of ["title", "category", "location", "date", "reporter", "contact", "description"]) if (d[f] !== undefined && String(d[f]).trim() !== "") it[f] = String(d[f]).trim();
+    if (oc !== it.category || ol !== it.location) {
+      const tag = "LF-" + it.id;
+      for (const nb of [...this.relations.adj.get(tag).keys()]) this.relations.adj.get(nb).delete(tag);
+      this.relations.adj.set(tag, new Map());
+      this.relations.addNode(it.category, "category"); this.relations.addNode(it.location, "location");
+      this.relations.addEdge(tag, it.category, "category"); this.relations.addEdge(tag, it.location, "location");
+    }
+    this.history.get(it.id).append(ev("Record updated")); this.save();
+    return { item: it, info: { bst_path: path } };
+  }
+  deleteItem(id) {
+    const [it, path] = this.get(id); if (!it) throw new Error("item not found");
+    const idx = this.items.indexWhere(x => x.id === it.id); this.items.popAt(idx); const shifts = this.items.lastShifts;
+    this.bst.delete(it.id); const [, sv] = this.shelf.delete(it.id);
+    this.queue.remove(c => c.item_id === it.id); this.history.delete(it.id); this.relations.removeNode("LF-" + it.id); this.save();
+    return { item: it, info: { bst_path: path, array_index: idx, array_shifts: shifts, shelf_visited: sv } };
+  }
+  search(q, field, method, sortBy, algo, desc, kind) {
+    const pool = this.listItems(kind); const out = { method, field }; let results;
+    if (q.trim()) {
+      if (method === "binary") {
+        if (field === "any") throw new Error("Binary search needs one specific field (title, id, date, category or location).");
+        const [pre, ps] = timedSort(pool, field, "insertion");
+        const t0 = performance.now(); const [r, c] = binarySearch(pre, field, q); results = r;
+        out.search = { comparisons: c, ms: +(performance.now() - t0).toFixed(4), n: pre.length, time: "O(log n)", space: "O(1)",
+          note: `Array first sorted by ${field} (insertion sort, ${ps.comparisons} comparisons) – binary search requires sorted data.` };
+      } else {
+        const t0 = performance.now(); const [r, c] = linearSearch(pool, field, q); results = r;
+        out.search = { comparisons: c, ms: +(performance.now() - t0).toFixed(4), n: pool.length, time: "O(n)", space: "O(1)", note: "Every record examined once – works on unsorted data." };
+      }
+    } else { results = pool; out.search = null; }
+    if (sortBy) { const [r, st] = timedSort(results, sortBy, algo, desc); results = r; st.time = "O(n²) (best O(n))"; st.space = "O(1)"; out.sort = st; } else out.sort = null;
+    out.results = results; return out;
+  }
+  compareSorts(field) { const pool = this.listItems("all"), res = {}; for (const a of ["bubble", "insertion"]) res[a] = timedSort(pool, field, a)[1]; return res; }
+  claim(id, student, sid = "") {
+    const [it, path] = this.get(id); if (!it) throw new Error("item not found");
+    if (it.kind !== "found" || it.status !== "Found") throw new Error("Only found items that are not already claimed can be claimed.");
+    if (!String(student).trim()) throw new Error("student name is required");
+    this.queue.enqueue({ item_id: it.id, title: it.title, student: student.trim(), student_id: sid.trim(), time: nowStr().slice(11) });
+    it.status = "Claim Pending"; this.history.get(it.id).append(ev("Claim submitted by " + student.trim())); this.save(); return it;
+  }
+  serveClaim(approve) {
+    const cur = this.queue.current; if (!cur) throw new Error("No pending claims.");
+    const c = cur.data, [it] = this.get(c.item_id); this.queue.remove(d => d === c);
+    if (approve) { this.shelf.delete(it.id); it.status = "Returned"; this.history.get(it.id).append(ev(`Returned to ${c.student} (ID verified)`)); }
+    else { it.status = "Found"; this.history.get(it.id).append(ev(`Claim by ${c.student} rejected`)); }
+    this.save(); return { item: it, claim: c };
+  }
+  rotateQueue() {
+    if (!this.queue.current) throw new Error("No pending claims.");
+    const c = this.queue.rotate(), [it] = this.get(c.item_id); this.history.get(it.id).append(ev("Claimant not present – skipped (queue rotated)")); this.save(); return c;
+  }
+  resolve(id) {
+    const [it] = this.get(id); if (!it) throw new Error("item not found");
+    if (it.kind !== "lost") throw new Error("Only lost reports can be resolved; found items are returned via claims.");
+    it.status = "Resolved"; this.history.get(it.id).append(ev("Owner recovered item – report closed")); this.save(); return it;
+  }
+  findMatches(id) {
+    const [base] = this.get(id); if (!base) throw new Error("item not found");
+    const opp = base.kind === "lost" ? "found" : "lost", open = opp === "found" ? "Found" : "Lost";
+    const [, dist] = this.campus.bfs(base.location); const cands = [];
+    for (const it of this.items.toList()) if (it.kind === opp && it.status === open) {
+      const [lost, found] = base.kind === "lost" ? [base, it] : [it, base];
+      const [s, why] = matchScore(lost, found, dist[it.location]);
+      if (s > 0) cands.push({ score: s, why, item: it, hops: dist[it.location] });
+    }
+    const [ranked, st] = insertionSort(cands, c => -c.score);
+    return { base, matches: ranked.slice(0, 8), sort_stats: st, bfs_distances: dist };
+  }
+  confirmMatch(lostId, foundId) {
+    const [l] = this.get(lostId), [f] = this.get(foundId);
+    if (!l || !f || l.kind !== "lost" || f.kind !== "found") throw new Error("Need one lost report and one found item.");
+    l.status = "Matched"; l.match_id = f.id; f.match_id = l.id;
+    this.history.get(l.id).append(ev("Matched with LF-" + f.id)); this.history.get(f.id).append(ev("Matched with lost report LF-" + l.id)); this.save();
+  }
+  historyView(id) {
+    const [it] = this.get(id); if (!it) throw new Error("item not found");
+    const h = this.history.get(it.id); return { item: it, events: h.toList(), cursor: h.cursorIndex(), size: h.size };
+  }
+  historyMove(id, dir) { const h = this.history.get(id); const moved = dir === "back" ? h.moveBack() : h.moveForward(); const v = this.historyView(id); v.moved = moved; return v; }
+  traverse(graph, start, method) {
+    const g = graph === "campus" ? this.campus : this.relations;
+    if (!g.adj.has(start)) throw new Error("start node not found");
+    let order, dist = null, parent;
+    if (method === "dfs") [order, parent] = g.dfs(start); else [order, dist, parent] = g.bfs(start);
+    const res = { order, parent, dist, method, visited: order.length, complexity: "O(V + E)", V: g.adj.size, E: g.edges().length };
+    if (graph === "relations") res.related_items = order.filter(n => g.kind.get(n) === "item" && n !== start);
+    return res;
+  }
+  bstView() { return { tree: this.bst.toDict(), size: this.bst.size, height: this.bst.height(), inorder: this.bst.inorder(), preorder: this.bst.preorder(), postorder: this.bst.postorder(), level: this.bst.levelOrder() }; }
+  campusView() { return { nodes: [...this.campus.adj.keys()].map(n => ({ id: n, kind: "building", x: C.CAMPUS_NODES[n][0], y: C.CAMPUS_NODES[n][1] })), edges: this.campus.edges() }; }
+  relationsView() { return { nodes: [...this.relations.adj.keys()].map(n => ({ id: n, kind: this.relations.kind.get(n) })), edges: this.relations.edges() }; }
+  adjacencyText(graph) {
+    const g = graph === "campus" ? this.campus : this.relations;
+    return [...g.adj.keys()].map(k => `${k.padEnd(18)}→ ${g.neighbours(k).join(", ")}`).join("\n");
+  }
+}
+const SYS = new LostFoundSystem();
+
+/* ===================================================================
+   ui.js – the interface. Talks directly to the engine (SYS).
+   =================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pill = s => `<span class="pill ${String(s).replace(/\s/g, "")}">${esc(s)}</span>`;
+const chip = (k, v) => `<span class="chip">${k}: <b>${esc(v)}</b></span>`;
+
+function toast(msg, err) {
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3600);
+}
+const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message || String(e), true); } };
+function showModal(html) { $("#modalBox").innerHTML = html; $("#modal").classList.add("on"); }
+function askConfirm(msg, onYes, yesLabel = "Yes, continue") {
+  showModal(`<h3>Please confirm</h3><p class="lead">${msg}</p><div class="row"><div class="auto"><button class="btn bad" id="cf_yes">${yesLabel}</button></div><div class="auto"><button class="btn sec" onclick="closeModal()">Cancel</button></div></div>`);
+  $("#cf_yes").onclick = guard(() => { closeModal(); onYes(); });
+}
+function closeModal() { $("#modal").classList.remove("on"); }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+/* ---------------- tabs ---------------- */
+function showTab(name) {
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
+  ({ home: refreshHome, items: renderItems, lists: renderLists, tree: renderTree, graph: renderGraph, algo: renderAlgo }[name])();
+  window.scrollTo(0, 0);
+}
+$$("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("#resetBtn").onclick = () => askConfirm("Restore the original demo data? Any changes you made will be lost.", () => { SYS.reset(); toast("Demo data restored"); refreshAll(); }, "Restore");
+const currentTab = () => $("#nav button.on").dataset.tab;
+const refreshAll = () => showTab(currentTab());
+
+/* ============================ HOME ============================ */
+function renderStats() {
+  const s = SYS.stats();
+  $("#stats").innerHTML = [["Total Items", s.total, ""], ["Lost Reports (open)", s.lost, "lost"], ["Found Items (in custody)", s.found, "found"],
+    ["Returned / Resolved", s.returned, "ret"], ["Registered Students", s.students, ""]]
+    .map(([l, v, c]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+const thumb = (it, cls = "") => it.photo ? `<img class="thumb ${cls}" src="${it.photo}" alt="Photo of ${esc(it.title)}" title="Click to enlarge" onclick="viewPhoto(${it.id})">` : "";
+window.viewPhoto = id => { const [it] = SYS.get(id); if (it && it.photo) showModal(`<h3>${esc(it.title)} <span class="m" style="font-weight:400;color:var(--mute)">${it.code}</span></h3><img class="bigphoto" src="${it.photo}" alt="Photo of ${esc(it.title)}"><button class="btn sec" onclick="closeModal()">Close</button>`); };
+function itemRow(it) {
+  return `<div class="result"><div class="rowflex">${thumb(it)}<div><div class="t">${esc(it.title)} ${pill(it.status)}</div>
+    <div class="m">${it.code} · ${esc(it.kind === "lost" ? "Reported by " : "Handed in by ")}${esc(it.reporter || "—")} · ${esc(it.location)} · ${esc(it.category)} · ${esc(it.date)}</div></div></div>
+    <span class="chip">${it.kind}</span></div>`;
+}
+const doSearch = guard(() => {
+  const r = SYS.search($("#q").value, $("#field").value, $("#method").value, $("#sort").value, $("#algo").value, $("#dir").value === "desc", $("#kind").value);
+  let info = "";
+  if (r.search) {
+    info += `<div class="chips">${chip("method", r.method + " search")}${chip("records scanned", r.search.n)}${chip("comparisons", r.search.comparisons)}${chip("time", r.search.ms + " ms")}${chip("Big-O", r.search.time)}${chip("space", r.search.space)}</div><div class="info">${esc(r.search.note)}</div>`;
+  }
+  if (r.sort) {
+    info += `<div class="chips">${chip("sort", r.sort.algo)}${chip("comparisons", r.sort.comparisons)}${chip("moves", r.sort.moves)}${chip("passes", r.sort.passes)}${chip("time", r.sort.ms + " ms")}${chip("Big-O", r.sort.time)}</div>`;
+  }
+  $("#searchInfo").innerHTML = info;
+  $("#results").innerHTML = `<div class="m" style="color:var(--mute);margin-bottom:8px">${r.results.length} matching record(s)</div>` +
+    (r.results.length ? r.results.map(itemRow).join("") : `<div class="empty">No records match.</div>`);
+});
+function refreshHome() { renderStats(); doSearch(); }
+$("#goSearch").onclick = doSearch;
+["q"].forEach(i => $("#" + i).addEventListener("keydown", e => e.key === "Enter" && doSearch()));
+["kind", "sort", "algo", "dir"].forEach(i => $("#" + i).onchange = doSearch);
+$("#method").onchange = () => { if ($("#method").value === "binary" && $("#field").value === "any") $("#field").value = "title"; doSearch(); };
+$("#field").onchange = () => { if ($("#field").value === "any" && $("#method").value === "binary") $("#method").value = "linear"; doSearch(); };
+$("#q").addEventListener("input", doSearch);
+$("#cmpSorts").onclick = guard(() => {
+  const f = $("#sort").value || "title", c = SYS.compareSorts(f), b = c.bubble, i = c.insertion;
+  const max = Math.max(b.comparisons, i.comparisons, 1);
+  showModal(`<h3>Bubble sort vs insertion sort – on all ${b.n} records by “${f}”</h3>
+    <table class="cmp"><tr><th></th><th>Bubble</th><th>Insertion</th></tr>
+    <tr><td>Comparisons</td><td>${b.comparisons}</td><td>${i.comparisons}</td></tr>
+    <tr><td>Swaps / shifts</td><td>${b.moves}</td><td>${i.moves}</td></tr>
+    <tr><td>Passes</td><td>${b.passes}</td><td>${i.passes}</td></tr>
+    <tr><td>Time</td><td>${b.ms} ms</td><td>${i.ms} ms</td></tr>
+    <tr><td>Best / worst</td><td>O(n) / O(n²)</td><td>O(n) / O(n²)</td></tr>
+    <tr><td>Space · stable?</td><td>O(1) · yes</td><td>O(1) · yes</td></tr></table>
+    <div class="bars"><div class="bar"><span class="n">Bubble</span><div class="b o" style="width:${b.comparisons / max * 100}%"></div></div>
+    <div class="bar"><span class="n">Insertion</span><div class="b" style="width:${i.comparisons / max * 100}%"></div></div></div>
+    <p class="lead">Insertion sort normally needs about half the comparisons of bubble sort on random data because it stops scanning as soon as the element is in place. Both are O(n²) – see the Algorithms tab for a benchmark at larger sizes.</p>
+    <button class="btn" onclick="closeModal()">Close</button>`);
+});
+
+/* ============================ ITEMS ============================ */
+function fillSelect(sel, arr, val) { sel.innerHTML = arr.map(x => `<option>${esc(x)}</option>`).join(""); if (val) sel.value = val; }
+function initForms() {
+  for (const id of ["#f_category", "#t_cat"]) fillSelect($(id), CATEGORIES);
+  for (const id of ["#f_location", "#t_loc"]) fillSelect($(id), LOCATIONS);
+  $("#f_date").value = new Date().toISOString().slice(0, 10);
+}
+function renderItems() {
+  const items = SYS.listItems($("#itemsKind").value);
+  $("#itemsTable").innerHTML = `<tr><th>ID</th><th>Title</th><th>Type</th><th>Location</th><th>Status</th><th>Actions</th></tr>` +
+    items.map(it => `<tr><td class="mono" style="white-space:nowrap">${it.code}</td><td><div class="rowflex">${thumb(it, "sm")}<div><b>${esc(it.title)}</b><div class="m" style="color:var(--mute);font-size:12px">${esc(it.category)} · ${esc(it.date)}</div></div></div></td>
+      <td>${it.kind}</td><td>${esc(it.location)}</td><td>${pill(it.status)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm sec" onclick="editItem(${it.id})">Edit</button>
+        <button class="btn sm sec" onclick="showMatches(${it.id})">Matches</button>
+        ${it.kind === "found" && it.status === "Found" ? `<button class="btn sm warn" onclick="claimDialog(${it.id})">Claim</button>` : ""}
+        ${it.kind === "lost" && it.status !== "Resolved" ? `<button class="btn sm warn" onclick="resolveItem(${it.id})">Resolved</button>` : ""}
+        <button class="btn sm sec" onclick="gotoHistory(${it.id})">History</button>
+        <button class="btn sm bad" onclick="delItem(${it.id})">Delete</button></td></tr>`).join("");
+}
+$("#itemsKind").onchange = renderItems;
+let pendingPhoto = "";
+function setPhoto(data) {
+  pendingPhoto = data || "";
+  $("#photoPrev").src = pendingPhoto; $("#photoPrev").style.display = pendingPhoto ? "block" : "none";
+  $("#photoPrompt").style.display = pendingPhoto ? "none" : ""; $("#photoClear").style.display = pendingPhoto ? "" : "none"; $("#f_photo").value = "";
+}
+function readPhoto(file) {   // downsizes to max 520px JPEG so it stays small
+  return new Promise((ok, bad) => {
+    if (!file.type.startsWith("image/")) return bad(new Error("Please choose an image file (JPG, PNG, WebP…)."));
+    if (file.size > 20 * 1024 * 1024) return bad(new Error("That image is too large (max 20 MB)."));
+    const fr = new FileReader();
+    fr.onerror = () => bad(new Error("Could not read that file."));
+    fr.onload = () => { const img = new Image();
+      img.onerror = () => bad(new Error("Could not open that image. Try a JPG or PNG."));
+      img.onload = () => { const s = Math.min(1, 520 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL("image/jpeg", 0.78)); };
+      img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+const takePhoto = guard(async file => { if (file) setPhoto(await readPhoto(file)); });
+$("#photoDrop").onclick = () => $("#f_photo").click();
+$("#photoDrop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#f_photo").click(); } };
+$("#f_photo").onchange = e => takePhoto(e.target.files[0]);
+$("#photoClear").onclick = () => setPhoto("");
+["dragenter", "dragover"].forEach(ev => $("#photoDrop").addEventListener(ev, e => { e.preventDefault(); $("#photoDrop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("#photoDrop").addEventListener(ev, e => { e.preventDefault(); $("#photoDrop").classList.remove("over"); }));
+$("#photoDrop").addEventListener("drop", e => takePhoto(e.dataTransfer.files[0]));
+function resetForm() { setPhoto(""); $("#itemForm").reset(); $("#f_id").value = ""; $("#formTitle").textContent = "Report an item"; $("#f_submit").textContent = "Add item"; $("#f_cancel").style.display = "none"; $("#f_kind").disabled = false; $("#f_date").value = new Date().toISOString().slice(0, 10); }
+$("#f_cancel").onclick = resetForm;
+$("#itemForm").onsubmit = guard(e => {
+  e.preventDefault();
+  const d = { kind: $("#f_kind").value, title: $("#f_title").value, category: $("#f_category").value, location: $("#f_location").value, date: $("#f_date").value,
+    reporter: $("#f_reporter").value, contact: $("#f_contact").value, description: $("#f_description").value, photo: pendingPhoto };
+  const id = $("#f_id").value, box = $("#addInfo"); box.style.display = "block";
+  if (id) { const r = SYS.updateItem(+id, d); box.innerHTML = `Updated <b>${r.item.code}</b>. Located through the ID index (path: ${r.info.bst_path.join(" → ")})`; toast("Item updated"); }
+  else {
+    const r = SYS.addItem(d);
+    box.innerHTML = `Added <b>${r.item.code}</b>. Saved to the records and the ID index (path: <b>${r.info.bst_path.join(" → ")}</b>). ${r.item.kind === "found" ? "Placed at the front of the shelf." : ""}`;
+    toast("Item added");
+  }
+  if (!SYS.saveOk && !window._saveWarned) { window._saveWarned = true; toast("Note: this browser is not keeping data between visits, so changes are lost when the page closes."); }
+  resetForm(); renderItems(); renderStats();
+});
+window.editItem = guard(id => {
+  const [it] = SYS.get(id);
+  $("#f_id").value = it.id; $("#f_kind").value = it.kind; $("#f_kind").disabled = true; $("#f_title").value = it.title; $("#f_category").value = it.category;
+  $("#f_location").value = it.location; $("#f_date").value = it.date; $("#f_reporter").value = it.reporter; $("#f_contact").value = it.contact; $("#f_description").value = it.description; setPhoto(it.photo);
+  $("#formTitle").textContent = "Update " + it.code; $("#f_submit").textContent = "Save changes"; $("#f_cancel").style.display = ""; window.scrollTo(0, 0);
+});
+window.delItem = guard(id => {
+  const [it] = SYS.get(id);
+  askConfirm(`Delete <b>LF-${id} – ${esc(it.title)}</b>? This removes it everywhere.`, () => {
+    const r = SYS.deleteItem(id), i = r.info;
+    const b = $("#addInfo"); b.style.display = "block";
+    b.innerHTML = `Deleted <b>${r.item.code}</b>. Found at position ${i.array_index + 1} in the records (${i.array_shifts} entries moved up), ${i.shelf_visited.length} shelf entries checked, index path ${i.bst_path.join(" → ")}.`;
+    toast("Item deleted"); renderItems(); renderStats();
+  }, "Delete");
+});
+window.resolveItem = guard(id => { SYS.resolve(id); toast("Lost report closed"); renderItems(); });
+window.gotoHistory = id => { showTab("lists"); $("#hist_item").value = id; renderHistory(); };
+window.claimDialog = id => {
+  const [it] = SYS.get(id);
+  showModal(`<h3>Claim “${esc(it.title)}” (${it.code})</h3><p class="lead">The claim joins the circular queue at the security desk; staff verify ID and release the item.</p>
+    <div class="row"><div><label>Student name</label><input id="c_name"></div><div><label>Student ID / PRN</label><input id="c_sid" placeholder="S2026…"></div></div>
+    <div class="row mt"><div class="auto"><button class="btn" id="c_ok">Submit claim</button></div><div class="auto"><button class="btn sec" onclick="closeModal()">Cancel</button></div></div>`);
+  $("#c_ok").onclick = guard(() => { SYS.claim(id, $("#c_name").value, $("#c_sid").value); closeModal(); toast("Claim queued"); renderItems(); renderStats(); });
+};
+window.showMatches = guard(id => {
+  const r = SYS.findMatches(id), b = r.base;
+  const near = Object.entries(r.bfs_distances).sort((a, b) => a[1] - b[1]).slice(0, 5).map(([n, d]) => `${n} (${d})`).join(", ");
+  showModal(`<h3>Smart matches for ${b.code} – ${esc(b.title)}</h3>
+    <p class="lead">Scored on category, distance from <b>${esc(b.location)}</b> and shared keywords, best match first.</p>
+    <div class="info" style="margin-bottom:10px">Nearest buildings (steps away): ${esc(near)}…</div>` +
+    (r.matches.length ? r.matches.map(m => `<div class="result"><div class="rowflex">${thumb(m.item, "sm")}<div><div class="t">${m.item.code} · ${esc(m.item.title)}</div>
+      <div class="m">${esc(m.item.location)} · ${esc(m.why.join(" · "))}</div></div></div>
+      <div style="text-align:right"><span class="chip">score <b>${m.score}</b></span> ${b.kind === "lost"
+        ? `<button class="btn sm" onclick="confirmMatch(${b.id},${m.item.id})">Confirm</button>` : `<button class="btn sm" onclick="confirmMatch(${m.item.id},${b.id})">Confirm</button>`}</div></div>`).join("")
+      : `<div class="empty">No candidates yet.</div>`) + `<button class="btn sec mt" onclick="closeModal()">Close</button>`);
+});
+window.confirmMatch = guard((l, f) => { SYS.confirmMatch(l, f); closeModal(); toast("Match recorded in both histories"); renderItems(); renderStats(); });
+
+/* ============================ LINKED LISTS ============================ */
+async function flash(sel, ids, ms = 280) {
+  for (const id of ids) { const el = document.querySelector(`${sel}[data-id="${id}"]`); if (el) { el.classList.add("hit"); await sleep(ms); } }
+}
+function fillIdSelect(sel, items, keep) {
+  const prev = keep ?? sel.value;
+  sel.innerHTML = items.map(i => `<option value="${i.id}">LF-${i.id} – ${esc(i.title)}</option>`).join("");
+  if (prev && [...sel.options].some(o => o.value === String(prev))) sel.value = prev;
+}
+function renderShelf(hitIds = []) {
+  const nodes = SYS.shelf.toList();
+  fillIdSelect($("#sh_id"), SYS.items.toList().filter(i => i.kind === "found" && ["Found", "Claim Pending"].includes(i.status)));
+  fillIdSelect($("#sh_after"), nodes);
+  $("#shelfChain").innerHTML = `<span class="lab">FRONT →</span>` + nodes.map(n => `<div class="node" data-id="${n.id}" title="${esc(n.title)}"><div class="d"><b>LF-${n.id}</b>${esc(n.title)}</div><div class="p">●</div></div><span class="arrow">→</span>`).join("") + `<span class="null">END</span>`;
+  return flash("#shelfChain .node", hitIds);
+}
+document.querySelectorAll("[data-sh]").forEach(b => b.onclick = guard(async () => {
+  const op = b.dataset.sh, id = parseInt($("#sh_id").value, 10), info = $("#shInfo");
+  if (op !== "reverse" && isNaN(id)) throw new Error("There are no found items to work with.");
+  let vis = [], msg = "";
+  if (op === "reverse") { SYS.shelf.reverse(); await renderShelf(); info.innerHTML = "Shelf order reversed (oldest item now first) in a single pass."; return; }
+  if (op === "find") { const [it, v] = SYS.shelf.find(id); vis = v; msg = it ? `Found “${esc(it.title)}” after checking <b>${v.length}</b> shelf entr${v.length === 1 ? 'y' : 'ies'}.` : `Not on the shelf (checked ${v.length} entries).`; }
+  else if (op === "delete") { const [it, v] = SYS.shelf.delete(id); vis = v; msg = it ? `Removed LF-${id} after checking ${v.length} entr${v.length === 1 ? 'y' : 'ies'}; the entries on either side were joined together.` : `LF-${id} is not on the shelf.`; }
+  else {
+    const [it] = SYS.get(id); if (!it || it.kind !== "found") throw new Error("Pick a found item.");
+    if (SYS.shelf.find(id)[0]) throw new Error("That item is already on the shelf – remove it first, then add it back.");
+    if (op === "head") { vis = SYS.shelf.insertHead(it); msg = "Added to the front: <b>1</b> entry touched, nothing else had to move."; }
+    else if (op === "tail") { vis = SYS.shelf.insertTail(it); msg = `Added to the end: had to walk past <b>${vis.length}</b> entr${vis.length === 1 ? "y" : "ies"} to reach it.`; }
+    else { const a = parseInt($("#sh_after").value, 10); const [ok, v] = SYS.shelf.insertAfter(a, it); if (!ok) throw new Error("Pick an item from the shelf for “Insert after”."); vis = v; msg = `Added after LF-${a}: checked ${v.length} entr${v.length === 1 ? "y" : "ies"} to find the spot.`; }
+  }
+  await renderShelf(vis); info.innerHTML = msg;
+}));
+
+function renderHistorySelect() {
+  const cur = $("#hist_item").value;
+  $("#hist_item").innerHTML = SYS.items.toList().map(i => `<option value="${i.id}">${i.code} – ${esc(i.title)}</option>`).join("");
+  if (cur) $("#hist_item").value = cur;
+}
+function renderHistory(v) {
+  const id = +$("#hist_item").value; if (!id) return;
+  v = v || SYS.historyView(id);
+  $("#histChain").innerHTML = `<span class="lab">START</span><span class="arrow">⇄</span>` +
+    v.events.map((e, i) => `<div class="node ${i === v.cursor ? "cur" : ""}"><div class="p l">◂</div><div class="d" style="min-width:150px"><b>${esc(e.time)}</b>${esc(e.text)}</div><div class="p">▸</div></div><span class="arrow">${i < v.events.length - 1 ? "⇄" : "→"}</span>`).join("") + `<span class="lab" style="margin-left:8px">LATEST</span>`;
+  $("#hInfo").innerHTML = `${v.size} event(s). You are viewing event <b>${v.cursor + 1}</b> (green). Use Back and Forward to move through the item’s history.`;
+}
+$("#hist_item").onchange = () => renderHistory();
+$("#hBack").onclick = () => { const v = SYS.historyMove(+$("#hist_item").value, "back"); renderHistory(v); if (!v.moved) toast("Already at the first event"); };
+$("#hFwd").onclick = () => { const v = SYS.historyMove(+$("#hist_item").value, "fwd"); renderHistory(v); if (!v.moved) toast("Already at the latest event"); };
+$("#hAdd").onclick = guard(() => {
+  const id = +$("#hist_item").value, t = $("#hist_note").value.trim(); if (!t) throw new Error("Write a note first.");
+  SYS.history.get(id).append(ev(t)); SYS.save(); $("#hist_note").value = ""; renderHistory();
+});
+
+function renderQueue() {
+  const q = SYS.queue, list = q.toList(), box = $("#circleBox");
+  if (!list.length) { box.innerHTML = `<div class="empty">No pending claims.<br>Use <b>Items → Claim</b> on a found item.</div>`; $("#queueInfo").innerHTML = "Queue is empty."; return; }
+  const W = 360, cx = 180, cy = 160, R = list.length === 1 ? 0 : 110, n = list.length, pts = list.map((_, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  let s = `<svg viewBox="0 0 ${W} 330" width="100%"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f4c81"/></marker></defs>`;
+  if (n > 1) for (let i = 0; i < n; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    s += `<line x1="${x1 + ux * 34}" y1="${y1 + uy * 34}" x2="${x2 - ux * 36}" y2="${y2 - uy * 36}" stroke="#0f4c81" stroke-width="2" marker-end="url(#ah)"/>`;
+  } else s += `<path d="M${cx + 30} ${cy - 10} q50 -10 0 20" fill="none" stroke="#0f4c81" stroke-width="2" marker-end="url(#ah)"/>`;
+  list.forEach((c, i) => {
+    const [x, y] = pts[i];
+    s += `<g><circle cx="${x}" cy="${y}" r="32" fill="${i === 0 ? "#dff3e8" : "#fff"}" stroke="${i === 0 ? "#1b8a5a" : "#0f4c81"}" stroke-width="2.5"/>
+      <text x="${x}" y="${y - 3}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c81">LF-${c.item_id}</text>
+      <text x="${x}" y="${y + 11}" text-anchor="middle" font-size="10" fill="#14263b">${esc(c.student.split(" ")[0])}</text></g>`;
+    if (i === 0) s += `<text x="${x}" y="${y - 38}" text-anchor="middle" font-size="11" font-weight="700" fill="#1b8a5a">▼ NOW SERVING</text>`;
+  });
+  box.innerHTML = s + "</svg>";
+  const c = q.current.data;
+  $("#queueInfo").innerHTML = `<b>${q.size}</b> claim(s) in the circle. Serving: <b>${esc(c.student)}</b> (${esc(c.student_id || "no ID given")}) for <b>${esc(c.title)}</b> LF-${c.item_id}.<br>Order: ${list.map(x => esc(x.student)).join(" → ")} → <i>then back to ${esc(list[0].student)}</i>`;
+}
+$("#qServe").onclick = guard(() => { const r = SYS.serveClaim(true); toast(`${r.item.title} returned to ${r.claim.student}`); renderLists(); });
+$("#qReject").onclick = guard(() => { const r = SYS.serveClaim(false); toast("Claim rejected – item back on shelf"); renderLists(); });
+$("#qRotate").onclick = guard(() => { const c = SYS.rotateQueue(); toast("Now serving " + c.student); renderQueue(); });
+
+$("#avl").onclick = guard(() => {
+  $("#avlOut").innerHTML = `<div class="empty">Running…</div>`;
+  setTimeout(() => {
+    const r = arrayVsList().rows;
+    $("#avlOut").innerHTML = `<table class="cmp"><tr><th>n</th><th>Array: n inserts at front</th><th>Elements shifted</th><th>Linked list: n inserts at front</th><th>Array: 200 reads of middle</th><th>List: 200 reads of middle</th></tr>` +
+      r.map(x => `<tr><td>${x.n}</td><td class="badc">${x.array_front_ms} ms</td><td>${x.array_shifts.toLocaleString()}</td><td class="good">${x.list_front_ms} ms</td><td class="good">${x.array_access_ms} ms</td><td class="badc">${x.list_access_ms} ms</td></tr>`).join("") +
+      `</table><p class="lead mt">Arrays are fastest for jumping straight to a record; linked lists are fastest for adding at the front. That is why the system uses both.</p>`;
+  }, 30);
+});
+function renderLists() { renderShelf(); renderHistorySelect(); renderHistory(); renderQueue(); }
+
+/* ============================ TREE ============================ */
+function layoutTree(t) {
+  const pos = new Map(); let i = 0;
+  (function go(n, d) { if (!n) return; go(n.left, d + 1); pos.set(n.key, { x: 34 + i++ * 46, y: 36 + d * 66, n }); go(n.right, d + 1); })(t, 0);
+  return pos;
+}
+function renderTreeControls() {
+  const all = SYS.items.toList().slice().sort((a, b) => a.id - b.id);
+  fillIdSelect($("#t_search"), all); fillIdSelect($("#t_del"), all);
+  let f = 1040; while (SYS.bst.search(f)[0]) f++;
+  if (!$("#t_id").value || SYS.bst.search(+$("#t_id").value)[0]) $("#t_id").value = f;
+}
+function renderTree(hit = [], found = null) {
+  renderTreeControls();
+  const v = SYS.bstView(); $("#tStats").innerHTML = chip("IDs indexed", v.size) + chip("depth", v.height) + chip("max steps to find an ID", v.height) + chip("log₂ n", Math.log2(Math.max(v.size, 1)).toFixed(1));
+  const pos = layoutTree(v.tree); if (!v.tree) { $("#treeBox").innerHTML = `<div class="empty">No IDs yet.</div>`; return; }
+  const W = pos.size * 46 + 40, H = v.height * 66 + 30; let edges = "", nodes = "";
+  (function go(n) { if (!n) return; const p = pos.get(n.key); for (const c of [n.left, n.right]) if (c) { const q = pos.get(c.key); edges += `<line class="ed" id="te-${c.key}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; go(c); } })(v.tree);
+  for (const [k, p] of pos) nodes += `<g class="nd" id="tn-${k}"><circle cx="${p.x}" cy="${p.y}" r="19"/><text x="${p.x}" y="${p.y + 4}" font-size="11" font-weight="700">${k}</text><title>${esc(p.n.title)}</title></g>`;
+  $("#treeBox").innerHTML = `<svg width="${Math.max(W, 600)}" height="${H}" viewBox="0 0 ${Math.max(W, 600)} ${H}">${edges}${nodes}</svg>`;
+  hit.forEach(k => { $("#tn-" + k)?.classList.add("hit"); $("#te-" + k)?.classList.add("hit"); });
+  if (found) $("#tn-" + found)?.classList.add("fin");
+}
+async function animateTree(path, found) {
+  renderTree();
+  for (const k of path) { $("#tn-" + k)?.classList.add("hit"); $("#te-" + k)?.classList.add("hit"); await sleep(380); }
+  if (found) $("#tn-" + found)?.classList.add("fin");
+}
+$("#tSearch").onclick = guard(async () => {
+  const id = parseInt($("#t_search").value, 10); if (isNaN(id)) throw new Error("No items to search.");
+  const [it, path] = SYS.bst.search(id);
+  $("#tInfo").innerHTML = it ? `Found <b>${esc(it.title)}</b> in <b>${path.length}</b> step(s): ${path.join(" → ")}. Checking records one by one could take up to ${SYS.items.length}.`
+    : `ID ${id} not found after ${path.length} step(s): ${path.join(" → ") || "(empty tree)"} → NULL.`;
+  await animateTree(path, it ? id : null);
+});
+$("#tInsert").onclick = guard(async () => {
+  const r = SYS.addItem({ id: $("#t_id").value, title: $("#t_title").value, kind: "found", category: $("#t_cat").value, location: $("#t_loc").value });
+  $("#tInfo").innerHTML = `Added <b>${r.item.id}</b> (path: ${r.info.bst_path.join(" → ")}). Index depth is now ${SYS.bst.height()}.`;
+  await animateTree(r.info.bst_path, r.item.id); renderStats();
+});
+$("#tDelete").onclick = guard(async () => {
+  const id = parseInt($("#t_del").value, 10); if (isNaN(id)) throw new Error("No items to remove.");
+  const [it, path] = SYS.get(id); if (!it) throw new Error("ID not found.");
+  await animateTree(path); SYS.deleteItem(id); $("#tInfo").innerHTML = `Removed ${id} (path: ${path.join(" → ")}).`; renderTree();
+});
+document.querySelectorAll("[data-trav]").forEach(b => b.onclick = async () => {
+  const v = SYS.bstView(), seq = v[b.dataset.trav]; renderTree();
+  $("#tSeq").innerHTML = seq.map(k => `<span data-k="${k}">${k}</span>`).join(" ");
+  for (const k of seq) { $("#tn-" + k)?.classList.add("hit"); $(`#tSeq [data-k="${k}"]`)?.classList.add("hit"); await sleep(260); }
+});
+
+/* ============================ GRAPH ============================ */
+let gView = null, gPos = {};
+function layoutRelations(v) {
+  const items = v.nodes.filter(n => n.kind === "item").map(n => n.id), cats = CATEGORIES.filter(c => v.nodes.some(n => n.id === c));
+  const catOf = {}, locsOf = {};
+  v.edges.forEach(e => { const [a, b] = SYS.relations.kind.get(e.a) === "item" ? [e.a, e.b] : [e.b, e.a]; if (e.label === "category") catOf[a] = b; else (locsOf[b] = locsOf[b] || []).push(a); });
+  items.sort((a, b) => cats.indexOf(catOf[a]) - cats.indexOf(catOf[b]) || a.localeCompare(b));
+  const N = items.length, ang = {}, pos = {};
+  items.forEach((it, i) => { ang[it] = -Math.PI / 2 + 2 * Math.PI * i / N; pos[it] = [Math.cos(ang[it]) * 270, Math.sin(ang[it]) * 270]; });
+  cats.forEach(c => { const mem = items.filter(i => catOf[i] === c), a = mem.reduce((s, i) => s + ang[i], 0) / mem.length; pos[c] = [Math.cos(a) * 120, Math.sin(a) * 120]; });
+  const locs = Object.keys(locsOf).map(l => { const xs = locsOf[l].reduce((s, i) => [s[0] + Math.cos(ang[i]), s[1] + Math.sin(ang[i])], [0, 0]); return [l, Math.atan2(xs[1], xs[0])]; }).sort((a, b) => a[1] - b[1]);
+  locs.forEach(([l], i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / locs.length; pos[l] = [Math.cos(a) * 395, Math.sin(a) * 395]; });
+  return pos;
+}
+function renderGraph() {
+  const which = $("#g_which").value, v = which === "campus" ? SYS.campusView() : SYS.relationsView(); gView = v;
+  if (which === "campus") { gPos = {}; v.nodes.forEach(n => gPos[n.id] = [n.x * 10 + 20, n.y * 5.4 + 20]); }
+  else gPos = layoutRelations(v);
+  const vb = which === "campus" ? "0 0 1040 580" : "-470 -440 940 880";
+  const edgeKey = (a, b) => "ge-" + [a, b].sort().join("||").replace(/[^\w|]/g, "_");
+  let s = `<svg viewBox="${vb}" width="100%" style="max-height:640px">`;
+  v.edges.forEach(e => { const [x1, y1] = gPos[e.a], [x2, y2] = gPos[e.b]; s += `<line class="ed" id="${edgeKey(e.a, e.b)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; });
+  v.nodes.forEach(n => {
+    const [x, y] = gPos[n.id], big = which === "campus", r = n.kind === "item" ? 24 : big ? 24 : 22;
+    s += `<g class="nd ${n.kind}" data-n="${esc(n.id)}"><circle cx="${x}" cy="${y}" r="${r}"/>`;
+    s += n.kind === "item" ? `<text x="${x}" y="${y + 4}" font-size="11" font-weight="700">${n.id.replace("LF-", "")}</text>`
+      : `<text x="${x}" y="${y + r + 15}" font-size="${big ? 14 : 13}" font-weight="600" stroke="#fbfdff" stroke-width="4" paint-order="stroke">${esc(n.id)}</text>`;
+    s += `</g>`;
+  });
+  $("#graphBox").innerHTML = s + "</svg>";
+  $("#gLegend").innerHTML = which === "campus" ? `<span><i style="background:#fff;border:2px solid var(--teal)"></i>Building</span><span>Line = walkway</span>` :
+    `<span><i style="background:#fff;border:2px solid var(--brand)"></i>Item</span><span><i style="background:#e7f5f2;border:2px solid var(--teal)"></i>Category</span><span><i style="background:#fff4e5;border:2px solid var(--accent)"></i>Location</span>`;
+  const keep = $("#g_start").value, names = v.nodes.map(n => n.id);
+  $("#g_start").innerHTML = (which === "campus" ? names : [...v.nodes.filter(n => n.kind === "item").map(n => n.id), ...v.nodes.filter(n => n.kind !== "item").map(n => n.id)]).map(n => `<option>${esc(n)}</option>`).join("");
+  if (names.includes(keep)) $("#g_start").value = keep; else if (which === "campus") $("#g_start").value = "Library";
+  $("#adjList").textContent = SYS.adjacencyText(which);
+}
+$("#g_which").onchange = () => { $("#g_start").innerHTML = ""; renderGraph(); $("#gSeq").textContent = "Pick a start vertex and run BFS or DFS."; $("#gInfo").innerHTML = ""; };
+document.querySelectorAll("[data-gt]").forEach(b => b.onclick = guard(async () => {
+  const which = $("#g_which").value, start = $("#g_start").value, m = b.dataset.gt;
+  const r = SYS.traverse(which, start, m); renderGraph(); $("#g_start").value = start;
+  const ek = (a, b) => "ge-" + [a, b].sort().join("||").replace(/[^\w|]/g, "_");
+  $("#gSeq").innerHTML = r.order.map((n, i) => `<span data-o="${i}">${esc(n)}${r.dist ? ` <small>(${r.dist[n]})</small>` : ""}</span>`).join(" → ");
+  for (let i = 0; i < r.order.length; i++) {
+    const n = r.order[i]; document.querySelector(`.nd[data-n="${CSS.escape(n)}"]`)?.classList.add(i === 0 ? "fin" : "hit");
+    if (r.parent[n]) document.getElementById(ek(n, r.parent[n]))?.classList.add("hit");
+    $(`#gSeq [data-o="${i}"]`)?.classList.add("hit"); await sleep(which === "campus" ? 330 : 120);
+  }
+  let info = `<b>${m === "bfs" ? "Nearest-first (BFS)" : "Path-following (DFS)"}</b> visited ${r.visited} places (${r.V} nodes, ${r.E} connections) – time <b>O(V+E)</b>, extra space <b>O(V)</b>.`;
+  if (which === "campus" && m === "bfs") {
+    const lv = {}; r.order.forEach(n => (lv[r.dist[n]] = lv[r.dist[n]] || []).push(n));
+    const cnt = n => SYS.items.toList().filter(i => i.location === n && ["Found", "Claim Pending"].includes(i.status)).length;
+    info += `<br><b>Where to look, starting from ${esc(start)}:</b> ` + Object.entries(lv).map(([d, ns]) => `<br>• ${d === "0" ? "Same place" : d + " step(s) away"}: ${ns.map(n => `${esc(n)}${cnt(n) ? ` <b>[${cnt(n)} found item(s)]</b>` : ""}`).join(", ")}`).join("");
+  }
+  if (r.related_items) info += `<br><b>Related items (same category or location):</b> ${r.related_items.length ? r.related_items.slice(0, 12).join(", ") + (r.related_items.length > 12 ? "…" : "") : "none"}`;
+  $("#gInfo").innerHTML = info;
+}));
+
+/* ============================ ALGORITHMS ============================ */
+function renderAlgo() {
+  $("#pseudo").innerHTML = Object.values(C.PSEUDOCODE).map((p, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(p.title)}</summary><pre>${esc(p.code)}</pre>
+    <p><b>Time:</b> ${esc(p.time)}<br><b>Space:</b> ${esc(p.space)}<br><b>Why:</b> ${esc(p.why)}</p></details>`).join("");
+  $("#cxTable").innerHTML = `<tr><th>Operation</th><th>Structure</th><th>Time</th><th>Space</th><th>Note</th></tr>` + C.COMPLEXITY.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td><td>${esc(r[3])}</td><td style="color:var(--mute)">${esc(r[4])}</td></tr>`).join("");
+}
+function lineChart(xs, series, title, unit) {
+  const W = 520, H = 260, p = { l: 56, r: 14, t: 28, b: 36 }, max = Math.max(...series.flatMap(s => s.v)) * 1.1 || 1;
+  const X = i => p.l + i * (W - p.l - p.r) / (xs.length - 1), Y = v => H - p.b - v / max * (H - p.t - p.b), cols = ["#e8892b", "#0f4c81", "#14907f"];
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%"><text x="${p.l}" y="16" font-size="13" font-weight="700" fill="#14263b">${title}</text>`;
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4, y = Y(v); s += `<line x1="${p.l}" x2="${W - p.r}" y1="${y}" y2="${y}" stroke="#e3eaf2"/><text x="${p.l - 6}" y="${y + 4}" font-size="10" text-anchor="end" fill="#5d6f84">${v >= 100 ? Math.round(v) : v.toFixed(1)}</text>`; }
+  xs.forEach((x, i) => s += `<text x="${X(i)}" y="${H - 14}" font-size="10" text-anchor="middle" fill="#5d6f84">${x}</text>`);
+  series.forEach((se, k) => { s += `<polyline fill="none" stroke="${cols[k]}" stroke-width="2.5" points="${se.v.map((v, i) => X(i) + "," + Y(v)).join(" ")}"/>` + se.v.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${cols[k]}"/>`).join("") + `<text x="${W - p.r - 4}" y="${Y(se.v.at(-1)) - 8}" font-size="10.5" text-anchor="end" font-weight="700" fill="${cols[k]}">${se.name}</text>`; });
+  return s + `<text x="12" y="${H / 2}" font-size="10" fill="#5d6f84" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">${unit}</text></svg>`;
+}
+$("#runBench").onclick = () => {
+  $("#bench").innerHTML = `<div class="empty">Running benchmark…</div>`;
+  setTimeout(() => {
+    const b = benchmark(), S = b.sorting, ns = S.map(r => r.n);
+    $("#bench").innerHTML = `<div class="grid g2"><div class="svgbox">${lineChart(ns, [{ name: "bubble", v: S.map(r => r.bubble_random_ms) }, { name: "insertion", v: S.map(r => r.insertion_random_ms) }, { name: "built-in", v: S.map(r => r.builtin_random_ms) }], "Sort time on random data (ms)", "ms")}</div>
+      <div class="svgbox">${lineChart(ns, [{ name: "bubble", v: S.map(r => r.bubble_random_cmp) }, { name: "insertion", v: S.map(r => r.insertion_random_cmp) }], "Comparisons on random data", "comparisons")}</div></div>
+      <h3 class="mt">Best case vs worst case (comparisons)</h3><div class="tw"><table class="cmp"><tr><th>n</th><th>Bubble – sorted</th><th>Insertion – sorted</th><th>Bubble – random</th><th>Insertion – random</th><th>Bubble – reversed</th><th>Insertion – reversed</th></tr>` +
+      S.map(r => `<tr><td>${r.n}</td><td class="good">${r.bubble_sorted_cmp}</td><td class="good">${r.insertion_sorted_cmp}</td><td>${r.bubble_random_cmp}</td><td>${r.insertion_random_cmp}</td><td class="badc">${r.bubble_reversed_cmp}</td><td class="badc">${r.insertion_reversed_cmp}</td></tr>`).join("") +
+      `</table></div><p class="lead mt">Already-sorted data costs only n−1 comparisons (O(n) best case); reversed data costs n(n−1)/2 (O(n²) worst case). Doubling n roughly quadruples the time – the signature of O(n²).</p>
+      <h3>Linear vs binary search (average over 51 lookups)</h3><div class="tw"><table class="cmp"><tr><th>n</th><th>Linear comparisons</th><th>Binary comparisons</th><th>Linear time</th><th>Binary time</th></tr>` +
+      b.searching.map(r => `<tr><td>${r.n.toLocaleString()}</td><td>${r.linear_cmp.toLocaleString()}</td><td class="good">${r.binary_cmp}</td><td>${r.linear_ms} ms</td><td class="good">${r.binary_ms} ms</td></tr>`).join("") + `</table></div>`;
+  }, 30);
+};
+
+/* ============================ boot ============================ */
+window.showTab = showTab; window.closeModal = closeModal;
+initForms(); refreshHome();
+</script>
+</body>
+</html>
